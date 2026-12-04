@@ -103,6 +103,12 @@ aside{scrollbar-width:thin;scrollbar-color:#343b4f transparent}
 #ts{box-shadow:0 10px 30px #000a;backdrop-filter:blur(8px)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .tabs{display:flex;flex-wrap:wrap;gap:4px}.tabs button{flex:1 1 auto;padding:6px 8px}.cc{font-size:11px;padding:3px 9px;border-radius:99px}.cc.on{background:var(--ac);border-color:var(--ac);font-weight:600}
+.lgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0}
+.lgc{background:var(--in);border:1px solid var(--bd);border-radius:8px;padding:4px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.lgc .pv{height:46px;border-radius:6px;display:flex;align-items:center;justify-content:center;padding:4px;box-shadow:inset 0 0 0 1px #00000026}
+.lgc .pv img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.lgb{display:flex;gap:2px}.lgb button{flex:1;min-height:28px;padding:1px 0;font-size:11px;line-height:1}
+button:disabled{opacity:.45;cursor:not-allowed}
 </style></head><body>
 <div id="top">
 <span class="lg">NewsCard <b>Studio</b></span><input id="pn" aria-label="Project name" placeholder="Project name">
@@ -143,8 +149,8 @@ window.claude?.use?.('downloads').then(d=>DL=d,()=>{});
 const rc=o=>({id:uid(),type:'rect',fill:'#000000',...o}),txt=o=>({id:uid(),type:'text',font:'Noto Sans Bengali',weight:'700',color:'#ffffff',align:'left',lh:1.3,ls:0,sw:0,sc:'#000000',bg:'',...o}),
 imgEl=o=>({id:uid(),type:'img',zoom:1,ox:0,oy:0,br:1,ct:1,sa:1,bl:0,fit:'contain',...o}),cur=()=>S.els.find(e=>e.id===S.sel);
 function keepOf(){const k={};S.els.forEach(e=>{if(!e.role||e.role==='tag')return;if(e.type==='text')k[e.role]={text:e.text,hide:e.hide};if(e.type==='img')k[e.role]={asset:e.asset,zoom:e.zoom,ox:e.ox,oy:e.oy,br:e.br,ct:e.ct,sa:e.sa,bl:e.bl}});return k}
-function buildFade(t,keep){const W=S.w,H=S.h,k=H/1350*(W>H?.85:1),L=[],add=o=>{const kv=keep[o.role];if(kv)Object.assign(o,kv);L.push(o)},ra=(h,a)=>`rgba(${parseInt(h.slice(1,3),16)},${parseInt(h.slice(3,5),16)},${parseInt(h.slice(5,7),16)},${a})`,Fy=H*.925,Fh=H*.075,ld=Fh*.7;
-add(rc({name:'Background',x:0,y:0,w:W,h:H,fill:t.h2,lock:1}));
+function buildFade(t,keep){const W=S.w,H0=S.h,k=H0/1350*(W>H0?.85:1),ah=S.ad?H0*.085:0,H=H0-ah,L=[],add=o=>{const kv=keep[o.role];if(kv)Object.assign(o,kv);L.push(o)},ra=(h,a)=>`rgba(${parseInt(h.slice(1,3),16)},${parseInt(h.slice(3,5),16)},${parseInt(h.slice(5,7),16)},${a})`,Fy=H*.925,Fh=H*.075,ld=Fh*.7;
+add(rc({name:'Background',x:0,y:0,w:W,h:H0,fill:t.h2,lock:1}));
 add(imgEl({role:'photo',name:'Main photo',x:0,y:0,w:W,h:H*.64,fit:'cover'}));
 add(rc({name:'Top vignette',x:0,y:0,w:W,h:H*.2,fill:'rgba(0,0,0,.4)',fill2:'rgba(0,0,0,0)',lock:1}));
 add(rc({name:'Photo fade',x:0,y:H*.36,w:W,h:H*.3,fill:ra(t.h2,0),fill2:t.h2,lock:1}));
@@ -156,6 +162,7 @@ add(rc({name:'Footer line',x:36*k,y:Fy,w:W-72*k,h:2*k,fill:'rgba(255,255,255,.16
 add(txt({role:'web',name:'Website',x:40*k,y:Fy,w:W*.42,h:Fh,text:B.web,size:28*k,font:'Poppins',weight:'500',color:'#ffffff'}));
 add(imgEl({role:'logo',name:'Logo',x:W-40*k-ld,y:Fy+(Fh-ld)/2,w:ld,h:ld}));
 add(txt({role:'channel',name:'Channel name',x:W*.42,y:Fy,w:W*.58-40*k-ld-16*k,h:Fh,text:B.channel,size:36*k,weight:'800',align:'right'}));
+if(S.ad)adStrip(add,W,H,ah,k);
 L.forEach(e=>{if(e.bc&&B[e.bc])e[e.type==='text'?'bg':'fill']=B[e.bc]});return L}
 function build(i,keep){if(TP[i].L)return buildN(TP[i],keep);if(TP[i].fd)return buildFade(TP[i],keep);
 const t=TP[i],W=S.w,H=S.h,k=H/1350*(W>H?.85:1),f=S.ad?[.6,.07,.19,.05,.09]:[.66,.07,.2,.07,0],Y=[];let a=0;f.forEach(v=>{Y.push([a*H,v*H]);a+=v});
@@ -179,19 +186,27 @@ add(txt({role:r,name:n,x:x0+d+10*k,y:Ft[0],w:W/3-d-40*k,h:Ft[1],text:B[r],size:2
 if(S.ad)adStrip(add,W,Ad[0],Ad[1],k)
 L.forEach(e=>{if(e.bc&&B[e.bc])e[e.type==='text'?'bg':'fill']=B[e.bc]});return L}
 
-let LANG=ls.g('ncs_lang')||'bn',AD={ly:'left',text:'আপনার বিজ্ঞাপন এখানে',sub:'Sponsored',bg:'#111111',fg:'#ffffff',logo:'',...J(ls.g('ncs_ad'),{})},ADP=J(ls.g('ncs_adp'),[]),CAT='All';
-const saveAd=()=>ls.s('ncs_ad',JSON.stringify(AD)),saveAdp=()=>ls.s('ncs_adp',JSON.stringify(ADP));
+const MAXL=6,LAY=[['partners','Partner logos strip'],['left','Logos left + text'],['right','Logos right + text'],['center','Centered text'],['label','Label chip + text'],['banner','Banner image only']];
+function normAd(o){o=o||{};const L=(Array.isArray(o.logos)?o.logos:[]).filter(l=>l&&l.d);if(o.logo)L.push({d:o.logo});o.logos=L.map(l=>({id:l.id||uid(),d:l.d,r:l.r>0?l.r:1})).slice(0,MAXL);delete o.logo;delete o.lid;return o}
+let LANG=ls.g('ncs_lang')||'bn',AD=normAd({ly:'left',text:'আপনার বিজ্ঞাপন এখানে',sub:'Sponsored',bg:'#111111',fg:'#ffffff',chip:'#ffffff',logos:[],...J(ls.g('ncs_ad'),{})}),ADP=(J(ls.g('ncs_adp'),[]).map?.(normAd))||[],CAT='All';
+const FULL='Browser storage is full. Remove some logos or saved sponsors.',saveAd=()=>{ls.s('ncs_ad',JSON.stringify(AD))||toast(FULL,1)},saveAdp=()=>{ls.s('ncs_adp',JSON.stringify(ADP))||toast(FULL,1)};
 const CATS=['All','Breaking','Politics','International','Sports','Business & Tech','Entertainment','Health & Edu','Special','Photo Fade'];
 ['Breaking','Special','International','Sports','Business & Tech','Politics','Sports','Entertainment','Special','Health & Edu','Health & Edu','Special'].forEach((g,i)=>TP[i].g=g);TP.slice(12).forEach(t=>t.g='Photo Fade');
 const TG={Politics:['রাজনীতি','POLITICS'],Breaking:['ব্রেকিং নিউজ','BREAKING NEWS'],International:['আন্তর্জাতিক','WORLD'],Sports:['খেলাধুলা','SPORTS'],'Business & Tech':['অর্থনীতি ও প্রযুক্তি','BUSINESS & TECH'],Entertainment:['বিনোদন','ENTERTAINMENT'],'Health & Edu':['স্বাস্থ্য ও শিক্ষা','HEALTH & EDUCATION'],Special:['বিশেষ প্রতিবেদন','SPECIAL REPORT']};
 const NS=[['সংসদে [[নতুন বাজেট]] পাস, বিরোধী দলের ওয়াকআউট','Parliament passes [[new budget]] as opposition walks out'],['ঢাকায় [[বড় অগ্নিকাণ্ড]], ঘটনাস্থলে ১২ ইউনিট','Major [[fire in Dhaka]], 12 fire units at the scene'],['যুক্তরাষ্ট্রে [[১.৫ ট্রিলিয়ন ডলারের]] সামরিক বাজেটের আহ্বান','US leader urges [[$1.5 trillion]] military budget'],['শেষ ওভারের নাটকীয়তায় [[বাংলাদেশের জয়]]','Last-over drama seals [[Bangladesh win]]'],['শেয়ারবাজারে [[রেকর্ড লেনদেন]], সূচক বেড়েছে ২ শতাংশ','Stock market sees [[record trading]], index up 2%'],['নতুন এআই টুল [[চালু হলো]] দেশের বাজারে','New AI tool [[launched]] in the local market'],['[[নতুন সিনেমার]] ট্রেলারে দর্শকের ব্যাপক সাড়া','Fans react to [[new film]] trailer'],['ডেঙ্গু নিয়ে [[সতর্কতা]] জারি, হাসপাতালে বাড়ছে রোগী','[[Dengue alert]] issued as hospital admissions rise'],['এইচএসসি পরীক্ষার [[রুটিন প্রকাশ]]','HSC exam [[routine published]]'],['বিশেষ প্রতিবেদন: [[নদীভাঙনে]] নিঃস্ব শত পরিবার','Special report: [[river erosion]] leaves hundreds homeless']];
 const SAMP=new Set(['রাজধানীতে নতুন মেট্রোরেল রুট চালু, যাত্রীদের ভোগান্তি কমবে বলে আশা কর্তৃপক্ষের',...NS.flat()]);
 TP.push(...['Politics Red|Politics|pl|#d90f1f|#ff4d5a|#0a0a0a|0','Parliament|Politics|lt|#1d4fa8|#7db3ff|#071a3d|0','Politics Frame|Politics|bd|#9b1c2c|#ffd166|#1a0508|0','Breaking Box|Breaking|jz|#d90f1f|#ff4d5a|#0a0a0a|1','Breaking Band|Breaking|bd|#c4141f|#ffe066|#120305|1','Flash Orange|Breaking|pl|#ea580c|#ffc069|#0a0a0a|1','Global Box|International|jz|#0b5ed7|#7dd3fc|#050a14|2','World Desk|International|cn|#0b5ed7|#ffd400|#000000|2','Dispatch|International|lt|#0e7490|#67e8f9|#04222b|2','Match Day|Sports|pl|#16a34a|#86efac|#05170b|3','Arena Box|Sports|jz|#16a34a|#facc15|#050f08|3','Cricket Pro|Sports|lt|#0e7490|#fb923c|#021a21|3','Score Band|Sports|bd|#15803d|#fde047|#03140a|3','Market Gold|Business & Tech|cn|#b8860b|#f5c542|#0b0b0f|4','Tech Wire|Business & Tech|jz|#06b6d4|#22d3ee|#04141a|5','Finance Navy|Business & Tech|lt|#1e3a8a|#fbbf24|#0b1230|4','Showtime|Entertainment|pl|#7c3aed|#f472b6|#0d0618|6','Star Band|Entertainment|bd|#be185d|#fde68a|#16050d|6','Health Care|Health & Edu|cn|#0f766e|#5eead4|#021b1a|7','Campus|Health & Edu|lt|#ea580c|#fde68a|#2a0f03|8','Learn Box|Health & Edu|jz|#2563eb|#93c5fd|#06122b|8','Special Report|Special|jz|#b8860b|#f5c542|#0a0a0a|9','Local Voice|Special|cn|#d90f1f|#ffd400|#0a0a0a|9'].map(r=>{const[n,g,L,p,hl,bg,si]=r.split('|');return{n,g,L,p,hl,bg,si:+si,c:g}}));
-function adStrip(add,W,y,h,k){const a=AD,ly=a.ly,p=24*k,lg=h*.72,lo=!!a.logo&&ly!=='banner'&&ly!=='label',al=ly==='center'?'center':ly==='right'?'right':'left';
+function adChips(add,LG,x0,aw,y,h,k,m){const ch=h*.74,cy=y+(h-ch)/2,pad=ch*.14,ih=ch-2*pad,n=LG.length;
+let ws=LG.map(l=>Math.max(ch*1.05,Math.min(ch*2.7,ih*(l.r||1)+2*pad))),sw=ws.reduce((s,v)=>s+v,0);const g=m==='c'?Math.max(12*k,Math.min(34*k,(aw-sw)/(n+1))):12*k;
+if(sw+g*(n-1)>aw){const s=Math.max(.2,(aw-g*(n-1))/sw);ws=ws.map(v=>v*s);sw*=s}
+const tot=sw+g*(n-1);let x=m==='l'?x0:m==='r'?x0+aw-tot:x0+(aw-tot)/2;
+LG.forEach((l,i)=>{A[l.id]=l.d;add(rc({name:'Logo chip '+(i+1),x,y:cy,w:ws[i],h:ch,fill:AD.chip||'#ffffff',rad:ch*.22}));add(imgEl({role:'adlogo'+i,name:'Brand logo '+(i+1),x:x+pad,y:cy+pad,w:ws[i]-2*pad,h:ih,asset:l.id}));x+=ws[i]+g});return tot}
+function adStrip(add,W,y,h,k){const a=AD,ly=a.ly,p=24*k,LG=a.logos||[],pr=ly==='partners'&&LG.length>0,lo=LG.length>0&&(ly==='left'||ly==='right'),al=ly==='center'||ly==='partners'?'center':ly==='right'?'right':'left';
 add(rc({name:'Ad background',x:0,y,w:W,h,fill:a.bg}));
 if(ly==='banner')return add(imgEl({role:'ad',name:'Advertisement',x:0,y,w:W,h,fit:'cover'}));
-if(lo){a.lid=a.lid||uid();A[a.lid]=a.logo;add(imgEl({role:'adlogo',name:'Sponsor logo',x:ly==='right'?W-p-lg:p,y:y+(h-lg)/2,w:lg,h:lg,asset:a.lid}))}
-let x=p,w=W-2*p;if(lo){w-=lg+p;if(ly!=='right')x+=lg+p}
+if(pr){let x0=p,aw=W-2*p;if(a.sub){const lw=Math.min(h*2.1,W*.22);add(txt({role:'ads',name:'Partners label',x:p,y,w:lw,h,text:a.sub,size:h*.22,weight:'700',color:a.fg,op:.8,align:'left',fit:1}));x0+=lw+p*.5;aw-=lw+p*.5}return adChips(add,LG,x0,aw,y,h,k,'c')}
+let x=p,w=W-2*p;
+if(lo){const cw=W*.52,used=adChips(add,LG,ly==='right'?W-p-cw:p,cw,y,h,k,ly==='right'?'r':'l');w-=used+p;if(ly!=='right')x+=used+p}
 if(ly==='label'){const cw=h*2.6;add(txt({role:'adl',name:'Ad label',x:p,y:y+h*.22,w:cw,h:h*.56,text:a.sub||'AD',size:h*.26,weight:'800',color:a.bg,bg:a.fg,rad:h*.1,align:'center'}));x+=cw+p;w-=cw+p}
 const sub=ly!=='label'&&a.sub;
 add(txt({role:'adt',name:'Ad text',x,y:y+(sub?h*.06:0),w,h:sub?h*.54:h,text:a.text,size:h*.36,weight:'800',color:a.fg,align:al,fit:1,lh:1.15}));
@@ -215,12 +230,23 @@ else{ph(h);add(rc({name:'Dim',x:0,y:0,w:W,h,fill:'rgba(0,0,0,.32)',lock:1}));add
 if(S.ad)adStrip(add,W,h,ah,k);
 L.forEach(e=>{if(e.bc&&B[e.bc])e[e.type==='text'?'bg':'fill']=B[e.bc]});return L}
 const thumb=x=>x.fd?`linear-gradient(#6b7280 20%,${x.h2} 68%,${x.h1})`:!x.L?`linear-gradient(#6b7280 60%,${x.ban} 60% 67%,${x.h1} 67% 86%,${x.ft} 86% 91%,#222 91%)`:{jz:`linear-gradient(#6b7280 58%,#111 58% 80%,${x.hl} 80% 85%,#111 85% 96%,#6b7280 96%)`,cn:`linear-gradient(#6b7280 56%,${x.bg} 56% 76%,${x.hl} 76% 79%,${x.bg} 79%)`,pl:`linear-gradient(#6b7280 55%,${x.p} 55% 61%,#000 61%)`,lt:`linear-gradient(#6b7280 66%,${x.hl} 66% 69%,${x.bg} 69%)`,bd:`linear-gradient(#6b7280 36%,${x.p} 36% 64%,#6b7280 64%)`}[x.L];
-function applyAd(){saveAd();S.ad=true;applyTpl(S.tpl,['adt','ads','adl','adlogo','ad'])}
+const ADR=['adt','ads','adl','adlogo','ad',...Array.from({length:MAXL},(_,i)=>'adlogo'+i)];
+function applyAd(){saveAd();S.ad=true;applyTpl(S.tpl,ADR)}
+function lgPanel(t){const bt=(l,f,c,ti)=>E('button',{textContent:l,onclick:f,className:c||'',title:ti||''}),n=AD.logos.length,gr=E('div',{className:'lgs'}),
+ly=E('select',{onchange:()=>{AD.ly=ly.value;applyAd();renderTab()}}),sw=(i,d)=>{const j=i+d;if(j<0||j>=n)return;[AD.logos[i],AD.logos[j]]=[AD.logos[j],AD.logos[i]];applyAd();renderTab()};
+LAY.forEach(([v,l])=>ly.append(E('option',{value:v,textContent:l})));ly.value=AD.ly;
+AD.logos.forEach((l,i)=>gr.append(E('div',{className:'lgc'},E('div',{className:'pv',style:'background:'+(AD.chip||'#ffffff')},E('img',{src:l.d,alt:'Brand logo '+(i+1)})),E('div',{className:'lgb'},bt('◀',()=>sw(i,-1),'','Move left'),bt('▶',()=>sw(i,1),'','Move right'),bt('✕',()=>{AD.logos.splice(i,1);applyAd();renderTab()},'','Remove logo')))));
+const add=bt('+ Add brand logos ('+n+'/'+MAXL+')',()=>pick('adlogo'),'p'),cc=E('input',{type:'color',value:AD.chip||'#ffffff',onchange:()=>{AD.chip=cc.value;applyAd();renderTab()}});
+add.style.cssText='width:100%;margin:3px 0;text-align:left';add.disabled=n>=MAXL;
+t.append(E('h4',{textContent:'Brand logos (ad section)'}),E('label',{},E('span',{textContent:'Ad layout'}),ly),gr,add);
+if(n){const cl=bt('Clear all logos',()=>{AD.logos=[];applyAd();renderTab()});cl.style.cssText='width:100%;margin:3px 0;text-align:left';t.append(E('label',{},E('span',{textContent:'Logo chip color'}),cc),cl)}
+t.append(E('p',{className:'mu',textContent:'Logos sit side by side on rounded chips. They show in the Partner logos strip and in the Logos left / right layouts. You can also drop images straight onto the ad strip.'}))}
 function adsTab(t){const b=(l,fn,c)=>E('button',{textContent:l,onclick:fn,className:c||'',style:'width:100%;margin:3px 0;text-align:left'}),
-f=(l,k,type)=>{const i=E('input',{type:type||'text',value:AD[k]||'',onchange:()=>{AD[k]=i.value;applyAd();renderTab()}});return E('label',{},E('span',{textContent:l}),i)},
-ly=E('select',{onchange:()=>{AD.ly=ly.value;applyAd();renderTab()}});[['left','Logo left + text'],['right','Logo right + text'],['center','Centered text'],['label','Label chip + text'],['banner','Banner image only']].forEach(([v,l])=>ly.append(E('option',{value:v,textContent:l})));ly.value=AD.ly;
-t.append(E('p',{className:'mu',textContent:'The sponsor strip sits at the bottom of the card on the new and classic templates.'}),E('label',{},E('input',{type:'checkbox',checked:S.ad,onchange:ev=>{S.ad=ev.target.checked;applyTpl(S.tpl)}}),' Show ad strip'),E('label',{},E('span',{textContent:'Layout'}),ly),f('Sponsor / ad text','text'),f('Small line / label','sub'),E('div',{className:'g2'},f('Background','bg','color'),f('Text color','fg','color')),b('Upload sponsor logo',()=>pick('adlogo')),b('Upload banner image',()=>{AD.ly='banner';applyAd();pick('ad')}),b('Remove logo',()=>{AD.logo='';applyAd();renderTab()}),E('h4',{textContent:'Saved sponsors'}),b('Save current as preset',()=>{ADP.push({...AD,id:uid(),name:(AD.text||'Sponsor').slice(0,24)});saveAdp();renderTab()},'p'));
-ADP.forEach(p=>t.append(E('div',{className:'ly'},E('span',{textContent:p.name,onclick:()=>{Object.assign(AD,p,{lid:undefined});applyAd();renderTab()}}),E('button',{textContent:'✕',onclick:()=>{ADP=ADP.filter(q=>q.id!==p.id);saveAdp();renderTab()}}))))}
+f=(l,k,type)=>{const i=E('input',{type:type||'text',value:AD[k]||'',onchange:()=>{AD[k]=i.value;applyAd();renderTab()}});return E('label',{},E('span',{textContent:l}),i)};
+t.append(E('p',{className:'mu',textContent:'The sponsor strip sits at the bottom of every template.'}),E('label',{},E('input',{type:'checkbox',checked:S.ad,onchange:ev=>{S.ad=ev.target.checked;applyTpl(S.tpl)}}),' Show ad strip'));
+lgPanel(t);
+t.append(E('h4',{textContent:'Ad text'}),f('Sponsor / ad text','text'),f('Small line / label (also the partner strip label)','sub'),E('div',{className:'g2'},f('Background','bg','color'),f('Text color','fg','color')),b('Upload banner image',()=>{AD.ly='banner';applyAd();pick('ad')}),E('h4',{textContent:'Saved sponsors'}),b('Save current as preset',()=>{ADP.push({...JSON.parse(JSON.stringify(AD)),id:uid(),name:(AD.text||'Sponsor').slice(0,24)});saveAdp();renderTab()},'p'));
+ADP.forEach(p=>t.append(E('div',{className:'ly'},E('span',{textContent:p.name+(p.logos.length?' · '+p.logos.length+' logo'+(p.logos.length>1?'s':''):''),onclick:()=>{Object.assign(AD,JSON.parse(JSON.stringify(p)));applyAd();renderTab()}}),E('button',{textContent:'✕',onclick:()=>{ADP=ADP.filter(q=>q.id!==p.id);saveAdp();renderTab()}}))))}
 function words(s){const o=[];let h=0;(s||'').split(/(\[\[|\]\])/).forEach(p=>{if(p==='[[')h=1;else if(p===']]')h=0;else p.split('\n').forEach((q,i)=>{if(i)o.push({n:1});q.split(' ').forEach(w=>w&&o.push({t:w,h}))})});return o}
 function wrap(c,s,w){const L=[];let l=[];words(s).forEach(x=>{if(x.n){L.push(l);l=[];return}const t=[...l,x].map(q=>q.t).join(' ');if(l.length&&c.measureText(t).width>w){L.push(l);l=[x]}else l.push(x)});L.push(l);return L}
 function drawText(c,e){let s=e.size,ln;const sf=z=>{c.font=`${e.weight} ${z}px "${e.font}","Noto Sans Bengali",sans-serif`;c.letterSpacing=(e.ls||0)+'px';c.textRendering='optimizeLegibility'};
@@ -263,19 +289,25 @@ function mv(id,d){const i=S.els.findIndex(e=>e.id===id),j=Math.max(0,Math.min(S.
 function dup(id,src){const o=src||S.els.find(e=>e.id===id);if(!o)return;const n={...o,id:uid(),name:(o.name||o.type)+' copy',x:o.x+24,y:o.y+24,role:undefined,lock:0};const i=S.els.findIndex(e=>e.id===S.sel);S.els.splice(i<0?S.els.length:i+1,0,n);S.sel=n.id;commit();buildProps();draw()}
 function del(id){const i=S.els.findIndex(e=>e.id===id);if(i<0)return;S.els.splice(i,1);if(S.sel===id)S.sel=null;commit();buildProps();draw()}
 function addText(n,t,s,w,f){const e=txt({name:n,x:S.w*.1,y:S.h*.42,w:S.w*.8,h:s*2.2,text:t,font:f,size:s,weight:w,align:'center',shadow:1});S.els.push(e);S.sel=e.id;commit();buildProps();draw()}
-const pick=t=>{pend=t;$('#fi').click()};$('#fi').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(f)await useFile(f,pend)};
+const pick=t=>{pend=t;$('#fi').multiple=t==='adlogo';$('#fi').click()};$('#fi').onchange=async ev=>{const fs=[...ev.target.files];ev.target.value='';for(const f of fs)await useFile(f,pend)};
 async function useFile(f,t){if(!/^image\/(png|jpe?g|webp)$/.test(f.type))return toast('Please use a JPG, PNG or WebP image',1);
 try{const u=URL.createObjectURL(f),im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
 const m=Math.min(1,2600/Math.max(im.naturalWidth,im.naturalHeight)),c=E('canvas',{width:Math.round(im.naturalWidth*m),height:Math.round(im.naturalHeight*m)}),x=c.getContext('2d'),al=f.type!=='image/jpeg'&&t!=='photo';
 if(!al){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
 const id=uid();A[id]=c.toDataURL(al?'image/png':'image/jpeg',.93);
-if(t==='adlogo'){const q=E('canvas',{width:300,height:Math.max(1,Math.round(300*c.height/c.width))});q.getContext('2d').drawImage(c,0,0,q.width,q.height);delete A[id];AD.logo=q.toDataURL('image/png');AD.lid=undefined;applyAd();renderTab();return}
+const ae=S.els.find(q=>q.id===t),ri=ae&&/^adlogo(\d+)$/.exec(ae.role||'');
+if(t==='adlogo'||ri){const m2=Math.min(1,320/Math.max(c.width,c.height)),q=E('canvas',{width:Math.max(1,Math.round(c.width*m2)),height:Math.max(1,Math.round(c.height*m2))}),qx=q.getContext('2d');qx.imageSmoothingQuality='high';qx.drawImage(c,0,0,q.width,q.height);delete A[id];
+const lg={id:uid(),d:q.toDataURL('image/png'),r:q.width/q.height};
+if(ri&&AD.logos[+ri[1]])AD.logos[+ri[1]]=lg;else if(AD.logos.length>=MAXL)return toast('You can add up to '+MAXL+' brand logos',1);else{AD.logos.push(lg);if(!['left','right','partners'].includes(AD.ly))AD.ly='partners'}
+applyAd();renderTab();return}
 let e=['photo','logo','ad'].includes(t)?S.els.find(q=>q.role===t):S.els.find(q=>q.id===t);
 if(!e){e=imgEl({name:f.name.slice(0,24),x:S.w*.1,y:S.h*.1,w:S.w*.8,h:S.h*.3});S.els.push(e)}
 e.asset=id;e.zoom=1;e.ox=e.oy=0;if(e.role==='ad'){const a=S.els.find(q=>q.role==='adt');if(a)a.hide=true}
 S.sel=e.id;commit();buildProps();draw()}catch{toast('Could not read that image',1)}}
 cv.ondragover=ev=>ev.preventDefault();
-cv.ondrop=ev=>{ev.preventDefault();const f=ev.dataTransfer.files[0];if(!f)return;const[x,y]=pt(ev),t=[...S.els].reverse().find(q=>q.type==='img'&&!q.lock&&x>=q.x&&x<=q.x+q.w&&y>=q.y&&y<=q.y+q.h);useFile(f,t?t.id:'extra')};
+cv.ondrop=ev=>{ev.preventDefault();const fs=[...ev.dataTransfer.files];if(!fs.length)return;const[x,y]=pt(ev),inb=q=>x>=q.x&&x<=q.x+q.w&&y>=q.y&&y<=q.y+q.h,t=[...S.els].reverse().find(q=>q.type==='img'&&!q.lock&&inb(q)),ab=S.els.find(q=>q.name==='Ad background'&&!q.hide&&inb(q));
+if(!t&&ab&&AD.ly!=='banner'){(async()=>{for(const f of fs.slice(0,MAXL))await useFile(f,'adlogo')})();return}
+useFile(fs[0],t?t.id:'extra')};
 const pt=ev=>{const r=cv.getBoundingClientRect();return[(ev.clientX-r.left)/zoom,(ev.clientY-r.top)/zoom]};
 function snap(e){guides=[];const T=8/zoom;[[e.x,0],[e.x+e.w/2,S.w/2],[e.x+e.w,S.w]].some(([a,b])=>Math.abs(a-b)<T&&(e.x+=b-a,guides.push(['v',b]),1));[[e.y,0],[e.y+e.h/2,S.h/2],[e.y+e.h,S.h]].some(([a,b])=>Math.abs(a-b)<T&&(e.y+=b-a,guides.push(['h',b]),1))}
 cv.onpointerdown=ev=>{const[x,y]=pt(ev),e=cur();let h;
@@ -301,13 +333,13 @@ const TABS=['Templates','Add','Brand','Ads','Projects','Layers'];
 function renderTab(){const tb=$('#tabs');tb.innerHTML='';TABS.forEach((n,i)=>tb.append(E('button',{textContent:n,className:i===tab?'on':'',onclick:()=>{tab=i;renderTab()}})));const t=$('#tab');t.innerHTML='';[tplTab,addTab,brandTab,adsTab,projTab,layersTab][tab](t)}
 function tplTab(t){const sz=E('select',{onchange:ev=>{const[w,h]=ev.target.value.split('x');if(w)setSize(+w,+h)}});sz.append(E('option',{value:'',textContent:'Custom size'}));[[1200,1350,'1200×1350 (default)'],[1080,1080,'1080×1080 square'],[1080,1350,'1080×1350 portrait'],[1200,675,'1200×675 landscape']].forEach(([w,h,l])=>sz.append(E('option',{value:w+'x'+h,textContent:l})));sz.value=[...sz.options].some(o=>o.value===S.w+'x'+S.h)?S.w+'x'+S.h:'';
 const cw=E('input',{type:'number',value:Math.round(S.w)}),ch=E('input',{type:'number',value:Math.round(S.h)});
-t.append(E('label',{},E('span',{textContent:'Canvas size'}),sz),E('div',{className:'row'},cw,ch,E('button',{textContent:'Set',onclick:()=>setSize(+cw.value,+ch.value)})),E('label',{},E('input',{type:'checkbox',checked:S.ad,onchange:ev=>{S.ad=ev.target.checked;applyTpl(S.tpl)}}),' Show advertisement section'),E('h4',{textContent:'Templates (keeps your photo, headline and branding)'}));
+t.append(E('label',{},E('span',{textContent:'Canvas size'}),sz),E('div',{className:'row'},cw,ch,E('button',{textContent:'Set',onclick:()=>setSize(+cw.value,+ch.value)})),E('label',{},E('input',{type:'checkbox',checked:S.ad,onchange:ev=>{S.ad=ev.target.checked;applyTpl(S.tpl);renderTab()}}),' Show advertisement section'));if(S.ad)lgPanel(t);t.append(E('h4',{textContent:'Templates (keeps your photo, headline and branding)'}));
 const lg=E('div',{className:'row'});[['bn','বাংলা'],['en','English']].forEach(([v,l])=>lg.append(E('button',{textContent:l,className:LANG===v?'p':'',style:'flex:1',onclick:()=>{LANG=v;ls.s('ncs_lang',v);applyTpl(S.tpl);renderTab()}})));
 const cc=E('div',{className:'row w'});CATS.forEach(c=>cc.append(E('button',{textContent:c,className:'cc'+(c===CAT?' on':''),onclick:()=>{CAT=c;renderTab()}})));
 const gr=E('div',{className:'g2'});let n=0;TP.forEach((x,i)=>{if(CAT!=='All'&&x.g!==CAT)return;n++;gr.append(E('div',{className:'tc',style:i===S.tpl?'border-color:#ff3b4e':'',onclick:()=>applyTpl(i)},E('div',{className:'th',style:'background:'+thumb(x)}),x.n,E('small',{textContent:x.g})))});
 t.append(E('h4',{textContent:'Sample text language'}),lg,E('h4',{textContent:'Category · '+n+' templates'}),cc,gr)}
 function addTab(t){const b=(l,f,c)=>E('button',{textContent:l,onclick:f,className:c||'',style:'width:100%;margin:3px 0;text-align:left'});
-t.append(E('h4',{textContent:'Upload (JPG, PNG, WebP)'}),b('Main news photo',()=>pick('photo'),'p'),b('Channel logo',()=>pick('logo')),b('Advertisement banner',()=>pick('ad')),b('Extra image / sponsor logo',()=>pick('extra')),E('p',{className:'mu',textContent:'Tip: drag a file straight onto the card. Dropping on a photo replaces it.'}),
+t.append(E('h4',{textContent:'Upload (JPG, PNG, WebP)'}),b('Main news photo',()=>pick('photo'),'p'),b('Channel logo',()=>pick('logo')),b('Advertisement banner',()=>pick('ad')),b('Brand logos (ad strip)',()=>pick('adlogo')),b('Extra image / sponsor logo',()=>pick('extra')),E('p',{className:'mu',textContent:'Tip: drag a file straight onto the card. Dropping on a photo replaces it.'}),
 E('h4',{textContent:'Text'}),b('Bengali headline',()=>addText('Bengali headline','বাংলা শিরোনাম এখানে লিখুন',64,'800','Noto Sans Bengali')),b('English headline',()=>addText('English headline','English headline here',64,'800','Poppins')),b('Subheadline',()=>addText('Subheadline','উপশিরোনাম এখানে লিখুন',36,'600','Hind Siliguri')),b('Custom text',()=>addText('Text','Custom text',40,'600','Inter')),
 E('h4',{textContent:'Shapes'}),b('Rectangle',()=>{const e=rc({name:'Shape',x:S.w*.2,y:S.h*.2,w:S.w*.3,h:S.h*.12,fill:'#ff3b4e'});S.els.push(e);S.sel=e.id;commit();buildProps();draw()}),b('Circle',()=>{const e=rc({name:'Circle',x:S.w*.2,y:S.h*.2,w:200,h:200,fill:'#ff3b4e',rad:999});S.els.push(e);S.sel=e.id;commit();buildProps();draw()}))}
 function brandTab(t){const bf=(l,k)=>{const i=E('input',{value:B[k],oninput:()=>{B[k]=i.value;S.els.filter(e=>e.role===k).forEach(e=>e.text=i.value);saveB();draw();save()},onchange:()=>commit()});return E('label',{},E('span',{textContent:l}),i)},
