@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="NewsCard Studio">
+  <rect width="512" height="512" rx="104" fill="#0b0d12"/>
+  <rect x="96" y="112" width="320" height="288" rx="28" fill="#151821" stroke="#2b3140" stroke-width="10"/>
+  <rect x="96" y="112" width="320" height="96" rx="28" fill="#ff3b4e"/>
+  <rect x="96" y="180" width="320" height="28" fill="#ff3b4e"/>
+  <rect x="130" y="240" width="252" height="22" rx="11" fill="#e9ebf1"/>
+  <rect x="130" y="286" width="200" height="22" rx="11" fill="#8e96aa"/>
+  <rect x="130" y="332" width="112" height="34" rx="17" fill="#ff3b4e"/>
+</svg>
