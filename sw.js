@@ -1,5 +1,5 @@
 /* NewsCard Studio — app shell cache so the editor opens fast and works offline. */
-const V = 'ncs-v5';
+const V = 'ncs-v6';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 const FONT_HOSTS = /(^|\.)(fonts\.googleapis\.com|fonts\.gstatic\.com)$/;
 
