@@ -1,6 +1,7 @@
 /* NewsCard Studio — app shell cache so the editor opens fast and works offline. */
-const V = 'ncs-v4';
+const V = 'ncs-v5';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
+const FONT_HOSTS = /(^|\.)(fonts\.googleapis\.com|fonts\.gstatic\.com)$/;
 
 self.addEventListener('install', e => {
   e.waitUntil(
@@ -19,23 +20,38 @@ self.addEventListener('activate', e => {
   );
 });
 
+const timeout = ms => new Promise(r => setTimeout(() => r(null), ms));
+
 self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET') return;
   let url;
   try { url = new URL(r.url); } catch { return; }
+
+  // Google Fonts: cache first so the second visit paints with real type instantly.
+  if (FONT_HOSTS.test(url.hostname)) {
+    e.respondWith(
+      caches.match(r).then(hit => hit || fetch(r).then(res => {
+        if (res && res.ok) { const copy = res.clone(); caches.open(V).then(c => c.put(r, copy)); }
+        return res;
+      }).catch(() => hit))
+    );
+    return;
+  }
+
   if (url.origin !== location.origin) return;
 
-  // Navigations: network first, fall back to the cached shell when offline.
+  // Navigations: cached shell answered at once when the network is slow, fresh copy kept in the background.
   if (r.mode === 'navigate') {
+    const cached = caches.match('./index.html');
+    const net = fetch(r).then(res => {
+      if (res && res.ok) { const copy = res.clone(); caches.open(V).then(c => c.put('./index.html', copy)); }
+      return res;
+    }).catch(() => null);
     e.respondWith(
-      fetch(r).then(res => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(V).then(c => c.put('./index.html', copy));
-        }
-        return res;
-      }).catch(() => caches.match('./index.html').then(h => h || caches.match('./')))
+      Promise.race([net, timeout(2200)])
+        .then(res => res || cached)
+        .then(res => res || net)
     );
     return;
   }
